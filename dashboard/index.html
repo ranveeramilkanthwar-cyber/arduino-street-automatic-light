@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Street Automatic Light — Arduino UNO Monitor &amp; Simulator</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">UNO</span>
+        <div>
+          <h1>Street Automatic Light</h1>
+          <p class="subtitle">Resistorless LDR (A0 · INPUT_PULLUP) &amp; PWM Streetlamp (~9 · 9600 Baud)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="modePill" class="pill pill-sim">SIMULATOR MODE</span>
+        <button id="connectBtn" class="btn btn-primary" type="button">Connect Arduino UNO</button>
+      </div>
+    </header>
+
+    <main class="dashboard-grid">
+      <!-- Streetlamp Visual Card -->
+      <section class="card lamp-card">
+        <div class="card-header">
+          <h2>Streetlamp Output (Pin ~9)</h2>
+          <span id="lampStateBadge" class="state-badge state-night">NIGHT · ON</span>
+        </div>
+
+        <div class="lamp-stage" id="lampStage">
+          <div class="sky-backdrop" id="skyBackdrop">
+            <div class="celestial" id="celestialBody"></div>
+          </div>
+          <div class="pole-assembly">
+            <div class="lamp-arm"></div>
+            <div class="lamp-head">
+              <div class="led-bulb" id="ledBulb"></div>
+            </div>
+            <div class="light-cone" id="lightCone"></div>
+            <div class="lamp-pole"></div>
+            <div class="ground-road">
+              <div class="road-dash"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-box">
+            <span class="metric-label">PWM Duty</span>
+            <span class="metric-value" id="pwmValue">150 / 255</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Avg Output</span>
+            <span class="metric-value" id="avgVoltValue">~2.94 V</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">LDR Pin A0</span>
+            <span class="metric-value" id="adcValue">780</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sensor Control & Threshold Card -->
+      <section class="card control-card">
+        <div class="card-header">
+          <h2>LDR Sensor &amp; Threshold</h2>
+          <span class="mono-tag">darkThreshold = 600</span>
+        </div>
+
+        <div class="gauge-block">
+          <div class="gauge-labels">
+            <span>Bright Light (0)</span>
+            <span>Threshold: 600</span>
+            <span>Darkness (1023)</span>
+          </div>
+          <div class="gauge-track">
+            <div class="gauge-fill" id="gaugeFill"></div>
+            <div class="threshold-marker" title="darkThreshold = 600"></div>
+          </div>
+        </div>
+
+        <div class="slider-group">
+          <label for="lightSlider">
+            <span>Simulated Ambient Light (ADC <code>lightValue</code>)</span>
+            <strong id="sliderReadout">780</strong>
+          </label>
+          <input id="lightSlider" type="range" min="0" max="1023" value="780" />
+          <div class="preset-row">
+            <button class="btn btn-chip" data-adc="140" type="button">Daylight (140)</button>
+            <button class="btn btn-chip" data-adc="520" type="button">Dusk (520)</button>
+            <button class="btn btn-chip" data-adc="780" type="button">Night (780)</button>
+            <button class="btn btn-chip" data-adc="1023" type="button">Pitch Dark (1023)</button>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <div class="chart-header">
+            <span>Live A0 Waveform (100 ms sample interval)</span>
+            <span class="legend-items">
+              <i class="dot dot-adc"></i> A0 Value
+              <i class="dot dot-thresh"></i> Threshold (600)
+            </span>
+          </div>
+          <canvas id="adcChart" width="560" height="170"></canvas>
+        </div>
+      </section>
+
+      <!-- Serial Telemetry Card -->
+      <section class="card log-card">
+        <div class="card-header">
+          <h2>Serial Telemetry Stream (9600 Baud)</h2>
+          <button id="clearLogBtn" class="btn btn-chip" type="button">Clear Log</button>
+        </div>
+        <div id="serialLog" class="serial-log" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
